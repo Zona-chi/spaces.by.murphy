@@ -211,3 +211,37 @@ main{padding-top:0}
 .loader.done .loader-foot{translate:0 -4vh}
 
 .menu-grain{opacity:.5}
+
+/* Performance: no standing compositor layers for every section (heavy on phones); lighter 3D field on touch screens. */
+:is(.transition-project>.transition-copy,.scene>.scene-pin,.outro>.outro-inner,.page-intro>.page-intro-inner,.archive>*,.about-hero>.page-title,.about-intro>*,.principle,.disciplines>*){will-change:auto}
+@media(hover:none),(pointer:coarse){
+ .paper-in{box-shadow:0 14px 30px #0009} /* the float animation stays: it runs on the compositor */
+ .paper-go{-webkit-backdrop-filter:none;backdrop-filter:none}
+ .scene-field>.scene-pin{will-change:opacity,transform}
+}
+
+/* Traditional Chinese: serif headings fall back to a CJK serif, and the tight Latin tracking is relaxed. */
+:lang(zh-Hant) :is(h1,h2,h3),:is(h1,h2,h3,.ix-name,.paper-tag b,strong):lang(zh-Hant){font-family:Georgia,"Noto Serif TC","Source Han Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.02em}
+.detail-hero h1:lang(zh-Hant){font-size:clamp(2.6rem,8vw,8rem);line-height:1.05;display:grid;gap:.35em}
+.detail-hero h1 small{font:400 .72rem/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.detail-copy h2:lang(zh-Hant){font-size:clamp(1.9rem,3.8vw,3.8rem);line-height:1.2}
+.detail-copy p:lang(zh-Hant),:lang(zh-Hant) .detail-copy p{line-height:1.9;letter-spacing:.04em}
+.ix-name:lang(zh-Hant){font-size:clamp(1.8rem,4.6vw,4.6rem);line-height:1.15}
+.paper-tag b:lang(zh-Hant){font-size:clamp(.9rem,1.3vw,1.3rem)}
+.paper-tag small:lang(zh-Hant),.ix-type:lang(zh-Hant){letter-spacing:.2em}
+.gallery .project-label:lang(zh-Hant) strong{text-transform:none;letter-spacing:.08em}
+
+
+/* Chinese project names, one size step down. */
+.detail-hero h1:lang(zh-Hant){font-size:clamp(2rem,5.2vw,5.2rem)}
+.ix-name:lang(zh-Hant){font-size:clamp(1.35rem,3vw,3rem)}
+.paper-tag b:lang(zh-Hant){font-size:clamp(.8rem,1vw,1.05rem)}
+.gallery .project-label:lang(zh-Hant) strong{font-size:clamp(.78rem,1.2vw,1rem)}
+
+/* Chinese project names: wider tracking. */
+.detail-hero h1:lang(zh-Hant),.ix-name:lang(zh-Hant){letter-spacing:.16em}
+.paper-tag b:lang(zh-Hant),.gallery .project-label:lang(zh-Hant) strong{letter-spacing:.14em}
+
+/* Case pages: the title keeps the same side margins as the rest of the page; body copy at about 12px. */
+.detail-hero h1.shell{margin-left:auto;margin-right:auto}
+.detail-copy p:not(.overline):not(.detail-note){font-size:12px;line-height:2;letter-spacing:.06em}

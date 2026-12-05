@@ -14,23 +14,28 @@
  const labelled = [...document.querySelectorAll('[data-label]')];
  let raf = 0, vh = innerHeight;
 
+ // Reads first, writes after: measuring between style writes would force a layout per element on every frame,
+ // which is what made scrolling stutter on phones. Unchanged values are not written again.
+ const set = (el, name, v) => { const k = '_' + name; if (el[k] !== v) { el[k] = v; el.style.setProperty(name, v); } };
  function update() {
   raf = 0; vh = innerHeight;
-  const still = reduced.matches;
+  const still = reduced.matches, writes = [];
   for (const s of flows) {
    const r = s.getBoundingClientRect();
    if (r.bottom < -vh * .5 || r.top > vh * 1.5) continue;
    const a = still ? 1 : clamp((vh - r.top) / (vh * .8));
    const l = still ? 0 : clamp((vh * .92 - r.bottom) / (vh * .8));
-   s.style.setProperty('--a', a.toFixed(3)); s.style.setProperty('--l', l.toFixed(3));
+   writes.push([s, '--a', a.toFixed(3)], [s, '--l', l.toFixed(3)]);
   }
   for (const m of movers) {
-   if (still) { m.el.style.removeProperty('--py'); continue; }
+   if (still) { if (m.py) { m.py = 0; m.el.style.removeProperty('--py'); m.el['_--py'] = undefined; } continue; }
    const r = m.el.getBoundingClientRect();
    if (r.bottom < -vh || r.top > vh * 2) continue;
-   const rel = (r.top + r.height / 2 - vh / 2) / vh; // -1 above .. +1 below
-   m.el.style.setProperty('--py', (rel * m.k * vh).toFixed(1) + 'px');
+   const rel = (r.top - (m.py || 0) + r.height / 2 - vh / 2) / vh; // untranslated position: -1 above .. +1 below
+   m.py = Math.round(rel * m.k * vh);
+   writes.push([m.el, '--py', m.py + 'px']);
   }
+  for (const [el, n, v] of writes) set(el, n, v);
   ruler?.update();
  }
  const request = () => { if (!raf) raf = requestAnimationFrame(update); };

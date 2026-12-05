@@ -1,10 +1,10 @@
 const projects=[
- {name:'Timber Loft',type:'Residential',alt:'Double-height living room with timber walls and a tall window'},
- {name:'Charcoal Flat',type:'Residential',alt:'Living room with dark media wall and glass display cabinet'},
- {name:'Curio Shop',type:'Retail',alt:'Shop interior with lit display shelving and central counter'},
- {name:'Rhine Hills Villa',type:'Residential',alt:'Living room with pale oak ceiling and corner sofa'},
- {name:'Xianglin Summit',type:'Residential',alt:'Living and dining room with curved coffee table'},
- {name:'Oak Light Home',type:'Residential',alt:'Living room with pale sofa and linen curtains'}
+ {name:'木質挑高宅',type:'住宅',alt:'木作牆面與高窗的挑高客廳'},
+ {name:'墨色住宅',type:'住宅',alt:'深色電視牆與玻璃展示櫃的客廳'},
+ {name:'收藏選物店',type:'商業空間',alt:'層板燈光展示櫃與中央櫃檯的店內空間'},
+ {name:'萊茵山莊',type:'住宅',alt:'淺橡木天花與轉角沙發的客廳'},
+ {name:'鄉林登峰',type:'住宅',alt:'弧形茶几的客餐廳'},
+ {name:'橡木光宅',type:'住宅',alt:'淺色沙發與亞麻窗簾的客廳'}
 ];
 const el=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -65,7 +65,7 @@ if(returning){
  }catch{}
 }
 function renderIndex(){
- el('rows').innerHTML=projects.map((p,i)=>`<a class="workrow" href="./projects/${route[i]}.html?from=gallery" data-case="${i}" data-cursor="view" style="--d:${i%3}"><span class="project-number">${idx(i)}</span><span class="thumb">${photo(i)}</span><span class="project-label"><strong>${p.name}</strong><small>${p.type}</small></span></a>`).join('');
+ el('rows').innerHTML=projects.map((p,i)=>`<a class="workrow" href="./projects/${route[i]}.html?from=gallery" data-case="${i}" data-cursor="view" style="--d:${i%3}"><span class="project-number">${idx(i)}</span><span class="thumb">${photo(i)}</span><span class="project-label" lang="zh-Hant"><strong>${p.name}</strong><small>${p.type}</small></span></a>`).join('');
  rail.scrollLeft=galleryLeft;requestAnimationFrame(railProgress);
 }
 function railProgress(){

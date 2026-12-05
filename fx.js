@@ -99,15 +99,19 @@
  const bar = document.createElement('span'); bar.className = 'fx-progress'; bar.setAttribute('aria-hidden', 'true');
  document.querySelector('.head')?.append(bar);
  let lastY = scrollY, lastT = performance.now(), vel = 0, skew = 0, raf = 0;
- const progress = () => { const max = root.scrollHeight - innerHeight; root.style.setProperty('--fx-p', max > 0 ? (scrollY / max).toFixed(4) : 0); };
+ // The skew is written onto the few headings that use it, not onto <html>: a custom property on the root would make
+ // the browser re-style the entire page on every scroll frame.
+ const skewed = [...document.querySelectorAll('.story-typography, .gallery-head h2, .about h2')];
+ const setSkew = v => skewed.forEach(el => el.style.setProperty('--skew', v));
+ const progress = () => { const max = root.scrollHeight - innerHeight; bar.style.setProperty('--fx-p', max > 0 ? (scrollY / max).toFixed(4) : 0); };
  function settle() {
   vel *= .86; skew += (clamp(-vel * 5.5, -11, 11) - skew) * .2;
-  root.style.setProperty('--skew', skew.toFixed(2) + 'deg');
-  raf = Math.abs(skew) > .02 || Math.abs(vel) > .01 ? requestAnimationFrame(settle) : (root.style.setProperty('--skew', '0deg'), 0);
+  setSkew(skew.toFixed(2) + 'deg');
+  raf = Math.abs(skew) > .02 || Math.abs(vel) > .01 ? requestAnimationFrame(settle) : (setSkew('0deg'), 0);
  }
  addEventListener('scroll', () => {
   progress();
-  if (reduced.matches) return;
+  if (reduced.matches || !fine.matches) return; // skew is a mouse/trackpad nicety; phones skip it
   // After an idle pause the first event would read as near-zero speed, so cap the time step.
   const now = performance.now(), dt = clamp(now - lastT, 16, 60);
   vel = vel * .5 + ((scrollY - lastY) / dt) * .5; lastY = scrollY; lastT = now;

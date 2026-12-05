@@ -3,6 +3,7 @@
 // "ratchet" as each print lands, and tells the sound engine which scene is in view.
 (() => {
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ const fine = matchMedia('(hover:hover) and (pointer:fine)');
  const S = window.murphySound;
  const scenes = [...document.querySelectorAll('.scene')];
  const field = document.querySelector('.scene-field'), fieldPin = field?.querySelector('.scene-pin'), papers = field ? [...field.querySelectorAll('.paper')] : [];
@@ -62,11 +63,12 @@
   spin = (spin + dt * .024 * (1 - E) * (1 - E)) % 360;
   field.style.setProperty('--spin', (spin * (1 - E)).toFixed(2) + 'deg');
   // Once open, the whole field keeps breathing on its own: a slow sway even when the page is still.
-  const s = t / 1000;
-  field.style.setProperty('--swx', (Math.sin(s * .21) * 3.2 * E).toFixed(3) + 'deg');
-  field.style.setProperty('--swy', (Math.sin(s * .16 + 1.3) * 4.5 * E).toFixed(3) + 'deg');
-  field.style.setProperty('--swz', (Math.sin(s * .11 + .4) * 1.6 * E).toFixed(3) + 'deg');
-  spinRaf = (fieldNear && !document.hidden && !reduced.matches) ? requestAnimationFrame(spinFrame) : (lastT = 0, 0);
+  const s = t / 1000, sw = fine.matches ? E : 0;
+  field.style.setProperty('--swx', (Math.sin(s * .21) * 3.2 * sw).toFixed(3) + 'deg');
+  field.style.setProperty('--swy', (Math.sin(s * .16 + 1.3) * 4.5 * sw).toFixed(3) + 'deg');
+  field.style.setProperty('--swz', (Math.sin(s * .11 + .4) * 1.6 * sw).toFixed(3) + 'deg');
+  // Phones keep only the folded spin: re-styling the whole 3D field every frame is too heavy for them.
+  spinRaf = (fieldNear && !document.hidden && !reduced.matches && (E < 1 || fine.matches)) ? requestAnimationFrame(spinFrame) : (lastT = 0, 0);
  }
  function spinStart() { if (field && !spinRaf) spinRaf = requestAnimationFrame(spinFrame); }
  update();
