@@ -1,0 +1,213 @@
+/* Flow layer: loading screen, seamless section joins, parallax, the scale-rule scrollbar, and the Projects / About pages. */
+
+/* ---------- Header: logo left, tools right (the centre caption is gone) ---------- */
+.head,.menu-head{grid-template-columns:1fr auto}
+.head{transition:translate .9s cubic-bezier(.16,1,.3,1) .35s,background .3s}
+
+/* ---------- Loading screen ---------- */
+html.is-loading{overflow:hidden}
+html.is-loading .head{translate:0 -100%}
+/* Entrance animations wait under the sheet, then play as it lifts. */
+html.is-loading :is(main,.head) *{animation-play-state:paused!important}
+.loader{position:fixed;inset:0;z-index:2147483100;display:grid;place-items:center;background:#000;--lp:0;clip-path:inset(0 0 0 0);transition:clip-path 1.15s cubic-bezier(.76,0,.24,1)}
+.loader.done{clip-path:inset(0 0 100% 0)}
+.loader-logo{width:min(380px,62vw);height:auto;overflow:visible;transition:translate 1.15s cubic-bezier(.76,0,.24,1),opacity .7s ease .1s}
+.loader-logo path{stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px #e8c89e55)}
+.loader.done .loader-logo{translate:0 -22vh;opacity:0}
+.loader-foot{position:absolute;left:var(--gallery-edge);right:var(--gallery-edge);bottom:clamp(20px,5vh,48px);display:flex;align-items:flex-end;gap:clamp(16px,3vw,40px);transition:opacity .45s,translate 1.15s cubic-bezier(.76,0,.24,1)}
+.loader.done .loader-foot{opacity:0;translate:0 -6vh}
+.loader-line{flex:1;height:1px;background:#262626;position:relative;margin-bottom:.8em}
+.loader-line i{position:absolute;inset:0;background:var(--gold);transform-origin:0 50%;transform:scaleX(var(--lp))}
+.loader-count{font:400 clamp(3rem,9vw,8rem)/.8 Georgia,"Times New Roman",serif;letter-spacing:-.06em;color:var(--gold);font-variant-numeric:tabular-nums}
+
+/* ---------- Seamless joins: no rules between sections; each one dissolves into the next ---------- */
+.scene,.gallery,.about,.transition-project{border-top:0}
+.foot{border-top-color:#161616}
+:is(.scroll-story>.story-stage,.transition-project>.transition-copy,.scene>.scene-pin,.outro>.outro-inner,.page-intro>.page-intro-inner,.archive>*,.about-hero>.page-title,.about-intro>*,.principle,.disciplines>*){
+ opacity:clamp(0,calc(var(--a,1)*1.35 - .35 - var(--l,0)*1.2),1);
+ transform:translate3d(0,calc((1 - var(--a,1))*8vh - var(--l,0)*6vh),0) scale(calc(1 - (1 - var(--a,1))*.05 - var(--l,0)*.07));
+ transform-origin:50% 40%;will-change:opacity,transform}
+/* The hero never "arrives"; it only hands over. */
+.scroll-story>.story-stage{transform:scale(calc(1 - var(--l,0)*.08));opacity:calc(1 - var(--l,0)*.9)}
+
+/* ---------- Parallax ---------- */
+[data-speed]{translate:0 var(--py,0px)}
+img[data-speed]{scale:1.22}
+
+/* ---------- Home: closing doors to Projects and About ---------- */
+.outro{background:#000;padding:clamp(40px,10vh,120px) var(--gallery-edge) clamp(70px,14vh,160px)}
+.outro-inner{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2vw,30px);align-items:start}
+.outro-door{position:relative;display:block;height:clamp(320px,72svh,760px);overflow:hidden;color:var(--paper);text-decoration:none;isolation:isolate}
+.outro-door:nth-child(2){margin-top:clamp(40px,14vh,160px)}
+.outro-media{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.outro-media img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.48) saturate(.85);transition:filter .9s ease}
+.outro-door:hover .outro-media img,.outro-door:focus-visible .outro-media img{filter:brightness(.82) saturate(1)}
+.outro-word{position:absolute;left:clamp(16px,2.4vw,36px);right:clamp(16px,2.4vw,36px);bottom:clamp(14px,2.4vw,32px);display:flex;align-items:flex-end;gap:.25em;font:400 clamp(3rem,8vw,8.6rem)/.82 Georgia,"Times New Roman",serif;letter-spacing:-.07em}
+.outro-word small{font:.7rem/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--gold);align-self:flex-start;margin-right:.6em}
+.outro-word i{font-style:normal;color:var(--gold);font-size:.42em;margin-left:auto;transition:translate .7s cubic-bezier(.2,.8,.2,1)}
+.outro-door:hover .outro-word i{translate:.35em 0}
+
+/* ---------- Projects page ---------- */
+.page-intro{position:relative;overflow:hidden;padding:clamp(60px,14vh,170px) var(--gallery-edge) clamp(20px,4vh,50px)}
+.page-intro-inner{display:grid;grid-template-columns:1fr minmax(0,34ch);align-items:end;gap:clamp(20px,4vw,60px)}
+.page-title{font:400 clamp(4.4rem,15vw,15.5rem)/.8 Georgia,"Times New Roman",serif;letter-spacing:-.08em;margin:0}
+.page-title span{color:var(--gold)}
+.page-lede{margin:0 0 .6em;color:#c8c6bd;font-size:clamp(1rem,1.35vw,1.22rem);line-height:1.45}
+.intro-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.6vw,24px);margin-top:clamp(50px,10vh,120px)}
+.intro-strip span{display:block;aspect-ratio:3/4;overflow:hidden;background:#111}
+.intro-strip span:nth-child(even){margin-top:clamp(30px,9vh,110px)}
+.intro-strip img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.78)}
+.page-projects .gallery{padding-top:clamp(20px,4vh,50px)}
+
+/* ---------- About page ---------- */
+.about-hero{position:relative;min-height:calc(100svh - var(--story-bar));display:grid;align-items:end;overflow:hidden;padding:0 var(--gallery-edge) clamp(30px,7vh,80px);isolation:isolate}
+.about-hero-media{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.about-hero-media img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.42) saturate(.8)}
+.about-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000 0,#0000 55%);pointer-events:none}
+.about-hero .page-title{font-size:clamp(3.4rem,10.5vw,11rem)}
+.about-intro{padding:clamp(80px,16vh,190px) 0}
+.about-lead{margin:0;max-width:24ch;font:400 clamp(1.7rem,3.7vw,3.5rem)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+.principles{display:grid;gap:clamp(70px,16vh,190px);padding-bottom:clamp(80px,16vh,190px)}
+.principle{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(22px,5vw,90px);align-items:center}
+.principle:nth-child(even){grid-template-columns:1fr 1.25fr}
+.principle:nth-child(even) .principle-media{order:2}
+.principle-media{display:block;aspect-ratio:4/3;overflow:hidden;background:#111}
+.principle-media img{width:100%;height:100%;object-fit:cover;display:block}
+.principle-copy small{font:.7rem/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--gold)}
+.principle-copy h3{margin:.25em 0 .3em;font:400 clamp(2.8rem,6.2vw,6.4rem)/.88 Georgia,"Times New Roman",serif;letter-spacing:-.065em}
+.principle-copy h3 span{color:var(--gold)}
+.principle-copy p{margin:0;max-width:34ch;color:#c8c6bd;font-size:clamp(1rem,1.2vw,1.12rem)}
+.disciplines{padding:0 0 clamp(90px,16vh,190px)}
+.disciplines ul{list-style:none;margin:0;padding:0;border-top:1px solid #1d1d1d}
+.disciplines li{display:flex;align-items:baseline;gap:clamp(14px,3vw,44px);padding:clamp(16px,2.6vh,28px) 0;border-bottom:1px solid #1d1d1d;font:400 clamp(2rem,5.2vw,5rem)/1 Georgia,"Times New Roman",serif;letter-spacing:-.05em}
+.disciplines li small{flex:0 0 7em;font:.7rem/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.page-cta{display:inline-flex;align-items:center;gap:.7em;margin-top:clamp(34px,7vh,70px);min-height:48px;padding:0 1.6em;border:1px solid #f4f2ea40;border-radius:999px;font:.76rem/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--paper);transition:border-color .3s,color .3s}
+.page-cta i{font-style:normal;color:var(--gold)}
+.page-cta:hover,.page-cta:focus-visible{border-color:var(--gold);color:var(--gold)}
+.menu-list a[aria-current="page"] small{color:var(--gold)}
+
+/* ---------- Scale-rule scrollbar (mouse / trackpad screens) ---------- */
+html.has-ruler{scrollbar-width:none}
+html.has-ruler::-webkit-scrollbar{width:0;height:0}
+.has-ruler .fx-progress{display:none}
+.ruler{position:fixed;z-index:60;right:0;top:calc(var(--story-bar) + 22px);bottom:22px;width:48px;--sp:0;pointer-events:none}
+.ruler-track{position:absolute;right:14px;top:0;bottom:0;width:12px;cursor:pointer;pointer-events:auto;opacity:.5;transition:opacity .5s;
+ background:repeating-linear-gradient(to bottom,#ffffff4d 0 1px,transparent 1px 10%) right top/12px 100% no-repeat,
+            repeating-linear-gradient(to bottom,#ffffff21 0 1px,transparent 1px 2%) right top/6px 100% no-repeat;
+ border-right:1px solid #ffffff2e}
+.ruler-fill{position:absolute;right:-1px;top:0;width:1px;height:calc(var(--sp)*100%);background:var(--gold);box-shadow:0 0 8px #d7bc8b88}
+.ruler-thumb{position:absolute;right:9px;top:calc(var(--sp)*100%);translate:0 -50%;width:34px;height:26px;display:flex;align-items:center;justify-content:flex-end;cursor:grab;pointer-events:auto;touch-action:none}
+.ruler.dragging .ruler-thumb{cursor:grabbing}
+.ruler-level{position:relative;width:26px;height:1px;background:var(--gold);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.ruler-level::after{content:"";position:absolute;right:2px;top:-4px;width:7px;height:7px;border:1px solid var(--gold);background:#000;transform:rotate(45deg);transition:background .3s}
+.ruler:hover .ruler-level,.ruler.active .ruler-level{width:34px}
+.ruler.dragging .ruler-level::after,.ruler-thumb:hover .ruler-level::after{background:var(--gold)}
+.ruler-read{position:absolute;right:42px;top:50%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap;font:.62rem/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;color:var(--gold);opacity:0;translate:8px -50%;transition:opacity .4s,translate .6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.ruler-read b{font-weight:400;font-variant-numeric:tabular-nums}
+.ruler-read i{font-style:normal;color:#c8c4b8;text-transform:uppercase}
+.ruler.active .ruler-read,.ruler:hover .ruler-read,.ruler.dragging .ruler-read{opacity:1;translate:0 -50%}
+.ruler.active .ruler-track,.ruler:hover .ruler-track,.ruler.dragging .ruler-track{opacity:1}
+.ruler-marks button{position:absolute;right:14px;top:calc(var(--at)*100%);translate:0 -50%;width:20px;height:14px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto}
+.ruler-marks button::before{content:"";position:absolute;right:0;top:50%;width:16px;height:1px;background:#d7bc8b99}
+.ruler-marks span{position:absolute;right:26px;top:50%;translate:0 -50%;font:.58rem/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#e8e4da;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.ruler-marks button:hover span{opacity:1}
+.ruler-marks button:hover::before{background:var(--gold);width:20px}
+html.is-loading .ruler{opacity:0}
+
+/* ---------- Small screens ---------- */
+@media(max-width:700px){
+ .outro-inner{grid-template-columns:1fr}.outro-door{height:56svh}.outro-door:nth-child(2){margin-top:0}
+ .page-intro-inner{grid-template-columns:1fr}.intro-strip{grid-template-columns:repeat(2,1fr)}
+ .principle,.principle:nth-child(even){grid-template-columns:1fr}.principle:nth-child(even) .principle-media{order:0}
+ .disciplines li small{flex-basis:5.5em}
+}
+
+/* ---------- Reduced motion: no loader travel, joins or parallax ---------- */
+@media(prefers-reduced-motion:reduce){
+ .loader,.loader-logo,.loader-foot{transition-duration:.3s}
+ .loader.done{clip-path:none;opacity:0;transition:opacity .3s}
+ :is(.scroll-story>.story-stage,.transition-project>.transition-copy,.scene>.scene-pin,.outro>.outro-inner,.page-intro>.page-intro-inner,.archive>*,.about-hero>.page-title,.about-intro>*,.principle,.disciplines>*){opacity:1;transform:none}
+ [data-speed]{translate:none}
+}
+
+/* ---------- Opening → Unfolding hand-over ---------- */
+/* The opening's three prints gather into a small stack (--col) and fade (--gone) as the next scene's stack fades in on top. */
+.collage-left{transform:translate(calc((var(--fw)*var(--x) - var(--drift,0px))*(1 - var(--col,0))),calc(var(--fh)*var(--y)*(1 - var(--col,0)))) rotate(calc(var(--turn) - var(--drift-r,0deg))) scale(calc(1 - var(--col,0)*.82))}
+.collage-right{transform:translate(calc((var(--fw)*var(--x) + var(--drift,0px))*(1 - var(--col,0))),calc(var(--fh)*var(--y)*(1 - var(--col,0)))) rotate(calc(var(--turn) + var(--drift-r,0deg))) scale(calc(1 - var(--col,0)*.82))}
+.collage-side{opacity:calc(.79*(1 - var(--gone,0)))}
+.story-frame{rotate:calc(var(--col,0)*-8deg);opacity:calc(1 - var(--gone,0))}
+.story-stage.expanding .story-hover{display:none}
+/* The Unfolding scene overlaps the last screen of the opening; its stage is held in place until it takes over. */
+.scene-field{margin-top:calc(-100svh + var(--story-bar));background:transparent;pointer-events:none;--fin:0}
+.scene-field>.scene-pin{opacity:calc(var(--fin,1) - var(--l,0)*1.2);transform:translate3d(0,calc(var(--lift,0px)*-1 - var(--l,0)*6vh),0) scale(calc(1 - var(--l,0)*.07))}
+.scene-field.dormant>.scene-pin{visibility:hidden}
+
+/* ---------- Home: project index ---------- */
+.home-index{position:relative;padding:clamp(90px,18vh,200px) 0 clamp(40px,8vh,90px);background:#000}
+.index-title{margin:0 0 clamp(30px,6vh,70px);font:400 clamp(4rem,12vw,12rem)/.8 Georgia,"Times New Roman",serif;letter-spacing:-.08em}
+.index-title span{color:var(--gold)}
+.index-list{list-style:none;margin:0;padding:0;border-top:1px solid #1d1d1d;counter-reset:none}
+.index-list a{display:grid;grid-template-columns:4rem 1fr auto 2rem;align-items:center;gap:clamp(12px,2vw,30px);padding:clamp(16px,2.8vh,30px) 0;border-bottom:1px solid #1d1d1d;color:var(--paper);text-decoration:none;transition:color .4s}
+.ix-num{font:.72rem/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;color:var(--gold)}
+.ix-name{font:400 clamp(2rem,5.4vw,5.4rem)/.95 Georgia,"Times New Roman",serif;letter-spacing:-.055em;transition:translate .7s cubic-bezier(.2,.8,.2,1),color .4s}
+.ix-type{font:.72rem/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#bdb8ab}
+.ix-arrow{color:var(--gold);font-size:1.3rem;opacity:0;translate:-10px 0;transition:opacity .4s,translate .6s cubic-bezier(.2,.8,.2,1)}
+.ix-thumb{display:none}
+.index-list:hover a:not(:hover) .ix-name{color:#4a4a47}
+.index-list a:hover .ix-name,.index-list a:focus-visible .ix-name{translate:clamp(10px,2vw,30px) 0;color:var(--gold-light)}
+.index-list a:hover .ix-arrow,.index-list a:focus-visible .ix-arrow{opacity:1;translate:0 0}
+.home-index .page-cta{margin-top:clamp(30px,6vh,60px)}
+.index-preview{position:fixed;left:0;top:0;z-index:30;width:clamp(200px,22vw,340px);aspect-ratio:4/5;margin:calc(clamp(200px,22vw,340px)*-.625) 0 0 calc(clamp(200px,22vw,340px)*-.5);pointer-events:none;overflow:hidden;clip-path:inset(50% 50% 50% 50%);transition:clip-path .6s cubic-bezier(.7,0,.2,1);box-shadow:0 30px 70px #000c}
+.index-preview.show{clip-path:inset(0)}
+.index-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.index-preview.swap img{animation:ix-swap .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes ix-swap{from{opacity:.2;scale:1.12}}
+@media(hover:none),(pointer:coarse){.index-preview{display:none}.ix-thumb{display:block;width:64px;aspect-ratio:4/5;overflow:hidden}.ix-thumb img{width:100%;height:100%;object-fit:cover;display:block}.index-list a{grid-template-columns:2.2rem 64px 1fr}.ix-type,.ix-arrow{display:none}}
+@media(max-width:700px) and (hover:hover) and (pointer:fine){.index-list a{grid-template-columns:2.6rem 1fr auto}.ix-arrow{display:none}.ix-name{font-size:clamp(1.7rem,8vw,2.6rem)}}
+
+@media(prefers-reduced-motion:reduce){
+ .scene-field{margin-top:0;pointer-events:auto;--fin:1}
+ .scene-field>.scene-pin{opacity:1;transform:none}
+ .collage-left,.collage-right{scale:1}
+ .index-preview{transition:none}
+}
+
+.home-index>.home-index-inner{opacity:clamp(0,calc(var(--a,1)*1.35 - .35 - var(--l,0)*1.2),1);transform:translate3d(0,calc((1 - var(--a,1))*8vh - var(--l,0)*6vh),0)}
+@media(prefers-reduced-motion:reduce){.home-index>.home-index-inner{opacity:1;transform:none}}
+
+/* The project list rises into the emptied stage as the last prints scatter away. */
+.home-index{margin-top:-68svh;background:transparent}
+@media(prefers-reduced-motion:reduce){.home-index{margin-top:0}}
+
+/* ---------- Menu: grain dissolve instead of the sliding sheet ---------- */
+.menu-grain{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;image-rendering:pixelated;mix-blend-mode:normal}
+.overlay[open],.overlay.closing{animation:none}
+.overlay[open] .menu-list a>*{animation-delay:calc(.42s + var(--row,0)*.085s)}
+@media(prefers-reduced-motion:reduce){.menu-grain{display:none}}
+
+/* ---------- Header: transparent, floating over the page; its marks invert against whatever passes beneath ---------- */
+:root{--story-bar:0px;--head-h:clamp(60px,9svh,81px)}
+.head{position:fixed;top:0;left:0;right:0;height:var(--head-h);background:transparent!important;border-bottom:0!important;mix-blend-mode:difference;color:#fff;z-index:50}
+.head .menu-open,.head .detail-back,.head .sound-toggle{color:#fff}
+.head .sound-toggle.on{color:#fff}
+main{padding-top:0}
+/* Pages without a full-bleed opening need room under the floating header. */
+.page-projects main,.page-about .about-intro{scroll-margin-top:var(--head-h)}
+.project-detail{padding-top:0}
+.ruler{top:calc(var(--head-h) + 22px)}
+@media(max-width:700px){:root{--head-h:62px}}
+
+/* Labels that sat at the top of pinned stages move below the floating header. */
+.scene-tag{top:calc(var(--head-h) + clamp(10px,2vh,22px))}
+
+/* Loader, compact: a small wordmark and a small counter in the centre only. */
+.loader-logo{width:clamp(96px,11vw,140px)}
+.loader-logo path{filter:none}
+.loader-foot{position:static;display:block;margin-top:14px;text-align:center}
+.loader{grid-auto-flow:row;align-content:center;justify-items:center}
+.loader-line{display:none}
+.loader-count{font:.68rem/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;color:#8f8a7f}
+.loader.done .loader-logo{translate:0 -4vh}
+.loader.done .loader-foot{translate:0 -4vh}
+
+.menu-grain{opacity:.5}

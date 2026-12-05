@@ -1,0 +1,76 @@
+/* Home-page scroll scenes. scenes.js writes --p (0..1 progress through each scene) and per-card --face on the ring.
+   Everything else is derived here so each scene has its own motion vocabulary: orbit, tilted wall, gather-and-fan. */
+.scene{position:relative;background:#000;border-top:1px solid var(--line);--p:0;--in:clamp(0,calc(var(--p)/.3),1);--out:clamp(0,calc((var(--p) - .78)/.22),1)}
+.scene-pin{position:sticky;top:var(--story-bar,62px);height:calc(100svh - var(--story-bar,62px));overflow:hidden;display:grid;place-items:center;isolation:isolate}
+.scene b{font-weight:inherit;color:var(--gold)}
+.scene-tag,.scene-count{position:absolute;z-index:3;margin:0;color:#c8c6bd}
+.scene-tag{left:var(--gallery-edge,4vw);top:clamp(18px,4vh,40px)}
+.scene-count{right:var(--gallery-edge,4vw);bottom:clamp(18px,4vh,40px);font-variant-numeric:tabular-nums}
+.scene-num{color:var(--gold)}
+
+/* 01 — Field: starts as a tiny spinning stack of paper prints; scrolling unfolds them into a 3D field that drifts
+   toward the viewer. scenes.js writes --e (0..1 unfold), --fly (camera travel) and --spin. Each card unfolds on its
+   own delay (--d) with an ease-out curve built from its local progress. */
+.scene-field{height:360svh;--e:0;--s:0;--fly:0;--spin:0deg;--in:clamp(0,calc((var(--e) - .3)/.5),1);--out:clamp(0,calc(var(--s)*1.6),1)}
+.field-stage{position:absolute;inset:0;perspective:1000px;perspective-origin:50% 50%;overflow:hidden}
+.field{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(calc(var(--fly)*300px)) rotateX(var(--swx,0deg)) rotateY(var(--swy,0deg)) rotateZ(calc(var(--spin) + var(--swz,0deg)))}
+.paper{--ei:clamp(0,calc((var(--e) - var(--d))/.7),1);--k:calc(1 - var(--ei));--ee:calc(1 - var(--k)*var(--k)*var(--k));
+ position:absolute;left:0;top:0;width:max(88px,calc(var(--w)*1vw));aspect-ratio:3/4;transform-style:preserve-3d;pointer-events:none;
+ --sx:calc(1 + var(--s,0)*3.4);opacity:clamp(0,calc((1 - var(--s,0))*4),1);
+ transform:translate(-50%,-50%) translate3d(calc(var(--x)*var(--ee)*var(--sx)*1vw),calc(var(--y)*var(--ee)*var(--sx)*1vh),calc(var(--z)*var(--ee)*1px + var(--s,0)*420px))
+  rotateZ(calc(var(--r)*1deg + var(--k)*var(--i)*19deg)) rotateY(calc(var(--k)*-38deg)) scale(calc(.34 + var(--ee)*.66))}
+.paper.wide{aspect-ratio:4/3;width:max(110px,calc(var(--w)*1.25vw))}
+.paper-in{position:absolute;inset:0;display:block;border-radius:clamp(6px,.8vw,12px);overflow:hidden;background:#1a1a1a;box-shadow:0 1px 0 #ffffff14 inset,0 24px 60px #000a;transition:transform .7s cubic-bezier(.2,.75,.15,1),box-shadow .7s}
+.paper img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.86);transition:filter .6s,transform .9s cubic-bezier(.2,.75,.15,1)}
+/* Once the field has opened, cards can be hovered: the chosen print lifts toward you, the rest fall into shadow. */
+.scene-field.live .paper{pointer-events:auto}
+.scene-field.live .field:has(.paper:hover) .paper:not(:hover) img{filter:brightness(.26) saturate(.5)}
+.scene-field.live:has(.paper:hover) .kinetic{opacity:.12}
+.paper:hover .paper-in{transform:translateZ(90px);box-shadow:0 1px 0 #ffffff22 inset,0 40px 90px #000e}
+.paper:hover img{filter:brightness(1);transform:scale(1.06)}
+.paper-tag,.paper-go{position:absolute;z-index:1;opacity:0;transition:opacity .45s,translate .6s cubic-bezier(.2,.75,.15,1);pointer-events:none}
+.paper-tag{left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:clamp(8px,1vw,14px);background:linear-gradient(#000b,#0000);translate:0 -8px}
+.paper-tag b{font:400 clamp(.95rem,1.5vw,1.5rem)/1 Georgia,serif;letter-spacing:-.03em;color:#f4f2ea}
+.paper-tag small{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:#d7bc8b;text-align:right}
+.paper-go{left:50%;bottom:clamp(10px,1.4vw,18px);translate:-50% 8px;white-space:nowrap;padding:.62em 1.05em;border-radius:999px;background:#2a2622b3;border:1px solid #f4f2ea33;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:.72rem;letter-spacing:.06em;color:#f4f2ea}
+.paper-go i{font-style:normal;color:#d7bc8b;margin-left:.3em}
+.paper:hover .paper-tag,.paper:hover .paper-go{opacity:1;translate:0 0}
+.paper:hover .paper-go{translate:-50% 0}
+.scene-field .kinetic{transition:opacity .4s}
+.kinetic{position:relative;z-index:2;margin:0;display:grid;justify-items:center;text-align:center;pointer-events:none;font:400 clamp(2.6rem,8.4vw,8.2rem)/.9 Georgia,"Times New Roman",serif;letter-spacing:-.06em;mix-blend-mode:difference;color:#f4f2ea}
+.kinetic span{display:block;white-space:nowrap;opacity:calc(var(--in)*(1 - var(--out)))}
+.kinetic span:first-child{translate:calc((1 - var(--in))*-60vw + var(--out)*-30vw) 0}
+.kinetic span:last-child{translate:calc((1 - var(--in))*60vw + var(--out)*30vw) 0;font-style:italic}
+
+/* 02 — Wall: a tilted field of renderings; neighbouring columns drift in opposite directions, a word band sweeps across. */
+.scene-wall{height:290svh}
+.scene-wall .scene-pin{perspective:1200px}
+.wall{position:absolute;left:50%;top:50%;width:max(1500px,150vw);display:flex;justify-content:center;gap:clamp(12px,1.6vw,26px);transform:translate(-50%,-50%) rotateX(calc(50deg - var(--p)*18deg)) rotateZ(calc(-24deg + var(--p)*10deg)) scale(calc(1.05 + var(--p)*.25));transform-style:preserve-3d}
+.wall-col{display:flex;flex-direction:column;gap:clamp(12px,1.6vw,26px);width:clamp(150px,15vw,260px);translate:0 calc((var(--p) - .5)*-46%)}
+.wall-col:nth-child(even){translate:0 calc((var(--p) - .5)*46% - 12%)}
+.wall-card{display:block;aspect-ratio:3/4;overflow:hidden;background:#151515}
+.wall-card img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.78)}
+.scene-wall .scene-pin::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 60%,#000c 0,#0006 38%,transparent 70%),linear-gradient(0deg,#000 0,transparent 30%);pointer-events:none}
+.wall-band{position:absolute;z-index:2;left:0;top:18%;width:100%;overflow:hidden;pointer-events:none}
+.band-track{display:flex;align-items:center;gap:.4em;width:max-content;font:italic 400 clamp(3rem,10vw,10rem)/1 Georgia,serif;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px #d7bc8b99;translate:calc(var(--p)*-45%) 0}
+.band-track i{font-style:normal;color:var(--gold);-webkit-text-stroke:0;font-size:.5em}
+.wall-title{position:absolute;z-index:3;left:var(--gallery-edge,4vw);bottom:clamp(26px,7vh,80px);margin:0;display:grid;gap:14px;font:400 clamp(2.4rem,6vw,6rem)/.92 Georgia,serif;letter-spacing:-.06em;opacity:var(--in);translate:0 calc((1 - var(--in))*60px)}
+.wall-title .overline{font-size:.75rem;letter-spacing:.14em;color:#c8c6bd}
+
+@media(max-width:700px){
+ .scene-field{height:320svh}.scene-wall{height:260svh}
+ .paper{width:calc(var(--w)*2.1vw)}.paper.wide{width:calc(var(--w)*2.6vw)}.kinetic{font-size:12.5vw}
+ .wall{width:240vw}.wall-col{width:32vw}
+ .scene-count{bottom:18px}
+}
+/* Reduced motion: no pinning or travel; each scene is a single still composition. */
+@media(prefers-reduced-motion:reduce){
+ .scene{height:auto!important;--p:.5;--in:1;--out:0}
+ .scene-field{--e:1;--fly:0;--spin:0deg}.scene-field .paper{pointer-events:auto}.paper-in,.paper img,.paper-tag,.paper-go{transition:none}
+ .scene-pin{position:relative;top:0;height:100svh}
+}
+
+/* Each print also floats on its own slow cycle, so the field never stands completely still. */
+.paper-in{animation:paper-float calc(7s + var(--i)*.37s) ease-in-out calc(var(--i)*-.9s) infinite alternate}
+@keyframes paper-float{from{translate:0 -7px;rotate:-.8deg}to{translate:0 7px;rotate:.8deg}}
+@media(prefers-reduced-motion:reduce){.paper-in{animation:none}}
